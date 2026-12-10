@@ -1,0 +1,11 @@
+{
+  "name": "Quebra-Cabeça",
+  "short_name": "Quebra-Cabeça",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5b3a1e",
+  "theme_color": "#5b3a1e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
