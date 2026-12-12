@@ -16,17 +16,30 @@
 
   <!-- ============ MENU ============ -->
   <section id="menu" class="screen">
+    <header class="menubar">
+      <div class="brand"><span aria-hidden="true">🧩</span> <span class="brand-text">Quebra-Cabeça</span></div>
+      <nav class="menunav">
+        <button id="navGallery" class="nav-btn" type="button">🖼️ <span>Obras</span></button>
+        <button id="navUpload" class="nav-btn accent" type="button">📷 <span>Sua imagem</span></button>
+      </nav>
+    </header>
     <div class="menu-inner">
       <header class="hero">
-        <h1><span class="hero-icon" aria-hidden="true">🧩</span> Quebra-Cabeça</h1>
         <p>Monte obras famosas de domínio público ou uma foto sua.</p>
       </header>
 
-      <div class="panel">
+      <button id="uploadBanner" class="upload-banner" type="button">
+        <span class="ub-icon" aria-hidden="true">📷</span>
+        <span class="ub-text">
+          <strong>Monte um quebra-cabeça com a sua foto</strong>
+          <small>🔒 A imagem não sai do seu aparelho e não é armazenada no aplicativo.</small>
+        </span>
+      </button>
+
+      <div class="panel" id="galleryPanel">
         <h2>1. Escolha a imagem</h2>
         <div id="gallery" class="gallery">
-          <label class="card upload" id="uploadCard">
-            <input type="file" id="fileInput" accept="image/*" hidden>
+          <button type="button" class="card upload" id="uploadCard">
             <div class="thumb upload-thumb" id="uploadThumb">
               <span class="upload-icon" aria-hidden="true">＋</span>
             </div>
@@ -34,9 +47,8 @@
               <strong>Sua imagem</strong>
               <small id="uploadHint">Enviar do aparelho</small>
             </div>
-          </label>
+          </button>
         </div>
-        <p class="note">Sua imagem não sai do seu aparelho: ela é usada apenas no navegador.</p>
       </div>
 
       <div class="panel">
@@ -68,16 +80,19 @@
         <span id="hudTime">00:00</span>
       </div>
       <div class="actions">
-        <button id="ghostBtn" class="icon-btn toggle" aria-label="Mostrar imagem de fundo no tabuleiro" title="Imagem guia no tabuleiro">🖼️</button>
-        <button id="previewBtn" class="icon-btn" aria-label="Ver imagem completa" title="Ver imagem completa">👁</button>
-        <button id="bgBtn" class="icon-btn" aria-label="Trocar fundo" title="Trocar fundo">🎨</button>
+        <button id="ghostBtn" class="pill-btn" type="button" aria-pressed="false" title="Mostrar a imagem clarinha no tabuleiro"><span class="ico" aria-hidden="true">◫</span><span class="lbl">Guia</span></button>
+        <button id="previewBtn" class="pill-btn" type="button" title="Ver a imagem completa"><span class="ico" aria-hidden="true">👁</span><span class="lbl">Imagem</span></button>
+        <button id="bgBtn" class="icon-btn" type="button" aria-label="Trocar fundo" title="Trocar fundo">🎨</button>
       </div>
     </header>
     <div id="play">
       <div id="table">
         <div id="board"><canvas id="ghost"></canvas></div>
       </div>
-      <div id="tray" class="tray" aria-label="Peças"></div>
+      <div id="trayPanel">
+        <div id="bucketBar" class="bucket-bar" aria-label="Baldes de peças"></div>
+        <div id="tray" class="tray" aria-label="Peças"></div>
+      </div>
     </div>
     <div id="dragLayer"></div>
   </section>
@@ -115,12 +130,47 @@
   <div id="creditsOverlay" class="overlay hidden">
     <div class="dialog credits">
       <h2>Créditos das imagens</h2>
-      <p class="note">Todas as obras abaixo estão em domínio público e são carregadas do
+      <p class="note">As obras abaixo estão em domínio público (veja a observação de cada uma) e são carregadas do
         <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>.
         Toque no título para ver a página da obra e os detalhes de licença.</p>
       <ul id="creditsList"></ul>
       <button class="primary" data-close>Fechar</button>
     </div>
+  </div>
+
+  <div id="uploadOverlay" class="overlay hidden">
+    <div class="dialog upload-dialog">
+      <h2>📷 Sua imagem</h2>
+      <div class="privacy">
+        <div class="lock" aria-hidden="true">🔒</div>
+        <p><strong>A imagem não sai do seu aparelho.</strong><br>
+          Ela é aberta só aqui no navegador: não é enviada para nenhum servidor e
+          <strong>não é armazenada no aplicativo</strong>. Ao fechar ou recarregar a página, ela some.</p>
+      </div>
+      <div id="uploadPreview" class="upload-preview hidden"></div>
+      <label class="primary big file-btn">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <span id="uploadPick">Escolher imagem ou tirar foto</span>
+      </label>
+      <button id="uploadStart" class="primary big hidden" type="button">Montar com esta imagem</button>
+      <button class="link" type="button" data-close>Fechar</button>
+    </div>
+  </div>
+
+  <div id="bucketOverlay" class="overlay hidden">
+    <form class="dialog" id="bucketForm">
+      <h2 id="bucketTitle">Novo balde</h2>
+      <p class="note">Baldes ajudam a separar as peças por categoria (céu, bordas, rosto…).
+        Arraste uma peça até a aba do balde para guardá-la nele.</p>
+      <input id="bucketName" class="text-input" type="text" maxlength="24" autocomplete="off" aria-label="Nome do balde">
+      <div id="bucketColors" class="bucket-colors" aria-label="Cor do balde"></div>
+      <div class="row">
+        <button class="primary" type="submit">Salvar</button>
+        <button id="bucketDelete" class="secondary danger" type="button">Excluir balde</button>
+      </div>
+      <button id="bucketEdges" class="secondary" type="button">Atalho: criar balde “Bordas” com as peças de borda</button>
+      <button class="link" type="button" data-close>Cancelar</button>
+    </form>
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
