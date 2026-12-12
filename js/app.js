@@ -450,10 +450,10 @@
     const lw = Math.max(0.6, L.t / 40);
     ctx.lineWidth = lw * 2;
     ctx.translate(lw, lw);
-    ctx.strokeStyle = p.state === 'placed' ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.38)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
     ctx.stroke(p.path);
     ctx.translate(-2 * lw, -2 * lw);
-    ctx.strokeStyle = p.state === 'placed' ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.42)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.42)';
     ctx.stroke(p.path);
     ctx.restore();
   }
@@ -567,7 +567,7 @@
         G.pieces.push({ i: G.pieces.length, c, r, el, state: 'tray', fx: 0, fy: 0, z: 0, path: null, bucket: null });
       }
     }
-    G.placed = 0; G.moves = 0; G.done = false; G.z = 10;
+    G.placed = 0; G.moves = 0; G.done = false; G.z = 10; G.combo = 0; G.lastSnap = 0;
     G.buckets = []; G.bucketSeq = 0; G.view = 'all';
     G.ghost = false; // começa sem a imagem-guia; o jogador liga se quiser
 
@@ -949,6 +949,16 @@
     p.el.classList.add('placed', 'pop');
     setTimeout(() => p.el.classList.remove('pop'), 320);
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch { /* ignore */ } }
+    // Sequência de encaixes rápidos (até 6 s entre eles) sobe o tom e aumenta o brilho.
+    const now = performance.now();
+    G.combo = now - (G.lastSnap || 0) < 6000 ? (G.combo || 0) + 1 : 1;
+    G.lastSnap = now;
+    if (window.FX) {
+      const r = boardEl.getBoundingClientRect();
+      const L = G.L;
+      FX.snapBurst({ left: r.left + p.c * L.pw, top: r.top + p.r * L.ph, width: L.pw, height: L.ph }, G.combo);
+      FX.snapSound(G.combo);
+    }
     G.placed++;
     updateHud();
     applyTrayFilter();
@@ -962,6 +972,7 @@
     updateHud();
     boardEl.classList.add('complete');
     setGhost(false);
+    if (window.FX) { setTimeout(() => { FX.winSound(); FX.confetti(); }, 250); }
     const bests = store.get('best', {});
     const prev = bests[G.key];
     const isRecord = !G.key.startsWith('upload') && (!prev || G.elapsed < prev);
@@ -1012,6 +1023,15 @@
     showScreen('menu');
   });
   $('#ghostBtn').addEventListener('click', () => setGhost(!G.ghost));
+  const soundBtn = $('#soundBtn');
+  const syncSound = () => {
+    const m = window.FX ? FX.isMuted() : true;
+    soundBtn.textContent = m ? '🔇' : '🔊';
+    soundBtn.setAttribute('aria-label', m ? 'Ligar som' : 'Desligar som');
+    soundBtn.title = m ? 'Ligar som' : 'Desligar som';
+  };
+  soundBtn.addEventListener('click', () => { if (window.FX) { FX.setMuted(!FX.isMuted()); syncSound(); } });
+  syncSound();
   $('#previewBtn').addEventListener('click', () => {
     $('#previewImg').src = G.img.src;
     $('#previewOverlay').classList.remove('hidden');

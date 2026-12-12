@@ -14,6 +14,8 @@ Jogo de quebra-cabeça para o navegador, pensado primeiro para o celular.
   A imagem nunca é cortada: a grade e o tamanho das peças se ajustam à proporção dela.
 - **Baldes**: crie baldes com nome e cor para separar as peças por categoria (céu, bordas…)
   e arraste peças até a aba do balde. Há um atalho para separar as bordas.
+- Som (sintetizado, com botão para desligar) e brilho de estrelinhas a cada encaixe, com combo
+  para encaixes em sequência e confete na vitória. A cor das peças não muda ao encaixar.
 - Peças com encaixes clássicos, bandeja rolável, imagem-guia opcional (começa desligada),
   visualização da imagem completa, cronômetro e recorde por imagem.
 - Fundo da mesa: **madeira** (padrão) ou **camurça verde, preta ou branca**.
